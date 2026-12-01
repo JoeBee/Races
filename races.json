@@ -987,7 +987,7 @@
             "20030621MntWashRaceCampOldManInMnt/R.Julie&Sons.LookOutFromMt.Wash.6-21-03.jpg",
             "20030621MntWashRaceCampOldManInMnt/R.Julie&Sons.TrainLeaveTop.Mt.Wash.6-21-03.jpg",
             "20030621MntWashRaceCampOldManInMnt/R.Julie.Ben.Cy.CogTrack.Mt.Wash.6-21-03.jpg",
-            "20030621MntWashRaceCampOldManInMnt/R.Julie.Ben.Cy.Mt.Wash.WeatherStation.6-21-03.jpg",
+            "20030621MntWashRaceCampOldManInMnt/R.Julie.Ben.Cy.Mt.Wash.WeatherStation.6-21-03[1].jpg",
             "20030621MntWashRaceCampOldManInMnt/R.Julie.Ben.Cy.jpg",
             "20030621MntWashRaceCampOldManInMnt/R.Julie.Cy.Ben.Jefferson.Adams.6-21-03.jpg",
             "20030621MntWashRaceCampOldManInMnt/R.Julie.Cy.Ben.StrikeTent.6-22-03.jpg",
@@ -1012,7 +1012,7 @@
             "20030621MntWashRaceCampOldManInMnt/R.Train.Engine&Car.@Top.Mt.Wash.6-21-03.jpg",
             "20030621MntWashRaceCampOldManInMnt/R.Train.Plus.Traffic.Mt.Wash.6-21-03.jpg",
             "20030621MntWashRaceCampOldManInMnt/R.TrainDescends.Mt.Wash.6-21-03.jpg",
-            "20030621MntWashRaceCampOldManInMnt/R.TrainNearsTop.Mt.Wash.6-21-03bbb.jpg",
+            "20030621MntWashRaceCampOldManInMnt/R.TrainNearsTop.Mt.Wash.6-21-03..jpg",
             "20030621MntWashRaceCampOldManInMnt/R.WhereTheRaceWillEnd.Mt.Wash.6-21-03.jpg",
             "20030621MntWashRaceCampOldManInMnt/R.YetMoreAntennas.Mt.Wash.6-21-03.jpg",
             "20030621MntWashRaceCampOldManInMnt/Rbbb.jpg",
@@ -1577,6 +1577,10 @@
             {
                 "Desc": "Playlist",
                 "URL": "https://www.youtube.com/watch?v=Qcr8vcVj1K0&list=PLjltt3bPIpxdhPNKtVbW_n7Wrj30vb6ai"
+            },
+            {
+                "Desc": "Video (.mpg)",
+                "URL": "./marathonPix/102_20060528NipmuckMarakthonJoeRunning.mpg"
             }
         ],
         "Images": [
@@ -1597,8 +1601,7 @@
             "102o.JPG",
             "102p.JPG",
             "102q.JPG",
-            "102r.JPG",
-            "102_20060528NipmuckMarakthonJoeRunning.mpg"
+            "102r.JPG"
         ]
     },
     {
@@ -1937,10 +1940,13 @@
             {
                 "Desc": "Playlist",
                 "URL": "https://www.youtube.com/watch?v=gj2AiXkDxsg"
+            },
+            {
+                "Desc": "Video (.mpg)",
+                "URL": "./marathonPix/123.200804PreBostonMarathonPipersSteveJaysonBetsyArnieEtc.mpg"
             }
         ],
         "Images": [
-            "123.200804PreBostonMarathonPipersSteveJaysonBetsyArnieEtc.mpg",
             "123.BostonMarathon2008_01.jpg",
             "123.BostonMarathon2008_02.jpg",
             "123.BostonMarathon2008_03.jpg",
@@ -3156,8 +3162,7 @@
             "201304_Boston/181z.jpg",
             "201304_Boston/181_2_smb.jpg",
             "201304_Boston/GlobePhoto.jpg",
-            "201304_Boston/SteveKevin2_sm.jpg",
-            "201304_Boston/YoutubeLinkage.txt"
+            "201304_Boston/SteveKevin2_sm.jpg"
         ]
     },
     {

@@ -88,6 +88,54 @@ body {
     white-space: nowrap;
 }
 
+/* Mobile filter chips + reset button (hidden on desktop) */
+.mobile-filters {
+    display: none;
+}
+
+.mobile-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--text-color);
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 1px 2px var(--shadow-color);
+}
+
+.mobile-filter-chip input[type="checkbox"] {
+    margin: 0;
+    accent-color: var(--accent-color);
+}
+
+.mobile-reset-btn {
+    margin-left: auto;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--button-color);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 1px 2px var(--shadow-color);
+}
+
+.mobile-reset-btn:hover {
+    background-color: var(--text-color);
+}
+
+.mobile-reset-btn:focus-visible {
+    outline: 2px solid #6aa6ff;
+    outline-offset: 2px;
+}
+
 .search-input {
     width: min(520px, 50vw);
     padding: 10px 12px;
@@ -218,7 +266,7 @@ td:nth-child(8) {
 
 th:nth-child(9),
 td:nth-child(9) {
-    width: 35%;
+    width: 30%;
 }
 
 /* Checkbox styling for filters */
@@ -322,6 +370,14 @@ thead th {
     .mobile-count {
         display: inline-flex;
         align-items: center;
+    }
+
+    .mobile-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
     }
 
     .dynamic-text {
@@ -483,6 +539,18 @@ body.mobile-layout .card-container {
 .race-card-details .image-links-container a:hover {
     text-decoration: underline;
     color: #004080;
+}
+
+/* Playlist / external links */
+.playlist-links-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
+}
+
+.race-card-details .playlist-links-container {
+    justify-content: flex-start;
 }
 
 /* Image links in table cell */

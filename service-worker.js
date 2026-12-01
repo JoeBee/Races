@@ -1,7 +1,7 @@
 /* Service Worker for offline caching (no frameworks) */
 'use strict';
 
-const CACHE_NAME = 'races-v4';
+const CACHE_NAME = 'races-v6';
 
 // Keep this list small: don't precache the entire marathonPix folder.
 const PRECACHE_URLS = [
@@ -25,7 +25,9 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' })))
+    )
   );
   self.skipWaiting();
 });
@@ -54,14 +56,16 @@ self.addEventListener('fetch', (event) => {
   // Only handle GET requests
   if (request.method !== 'GET') return;
 
-  // Runtime cache for marathon images (cache-first)
+  // Runtime cache for marathon images (cache-first, only cache valid responses)
   if (isMarathonPixRequest(request)) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
           return response;
         });
       })
@@ -69,9 +73,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell: cache-first, network fallback
+  // App shell & data: network-first with cache fallback so updates reach users immediately
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request))
+    fetch(request)
+      .then((response) => {
+        if (response && response.ok && request.url.startsWith(self.location.origin)) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request))
   );
 });
 

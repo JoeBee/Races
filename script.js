@@ -85,16 +85,25 @@ function loadRaceData() {
 
 // ===== Event Handlers =====
 
-function handleCheckboxClick(columnKey) {
+function syncFilterCheckboxes(columnKey, checked) {
+  const desktopCheckbox = document.getElementById(columnKey);
+  const mobileCheckbox = document.getElementById(`mobile${columnKey}`);
+  if (desktopCheckbox) desktopCheckbox.checked = checked;
+  if (mobileCheckbox) mobileCheckbox.checked = checked;
+}
+
+function handleCheckboxClick(columnKey, sourceEl) {
+  const checkbox = sourceEl || document.getElementById(columnKey);
+  if (checkbox) {
+    syncFilterCheckboxes(columnKey, checkbox.checked);
+  }
   renderUI();
 }
 
 function handleResetClick() {
-  // Reset checkboxes
-  const elyIsMarathon = document.getElementById("IsMarathon");
-  const elyOfficialEntrant = document.getElementById("OfficialEntrant");
-  elyIsMarathon.checked = false;
-  elyOfficialEntrant.checked = false;
+  // Reset desktop and mobile checkboxes
+  syncFilterCheckboxes("IsMarathon", false);
+  syncFilterCheckboxes("OfficialEntrant", false);
 
   // Reset search
   raceNameSearchQuery = "";
@@ -367,17 +376,7 @@ function renderCards(displayData) {
     // Playlist/Link
     const linkValue = document.createElement("div");
     linkValue.className = "value";
-    if (Array.isArray(rowData.Link) && rowData.Link.length > 0) {
-      const link = rowData.Link[0];
-      if (link && link.URL && link.Desc) {
-        const anchor = document.createElement("a");
-        anchor.href = link.URL;
-        anchor.textContent = link.Desc;
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
-        linkValue.appendChild(anchor);
-      }
-    }
+    appendLinks(linkValue, rowData.Link);
     addDetailRowNode(content, "Playlist", linkValue);
 
     // Images
@@ -452,18 +451,50 @@ function createImagesLinks(imgs, rowData, displayData) {
   return imageContainer;
 }
 
-function renderLinkCell(cell, links) {
+function appendLinks(container, links) {
   if (!Array.isArray(links) || links.length === 0) return;
 
-  const link = links[0];
-  if (link && link.URL && link.Desc) {
+  // Keep valid links and deduplicate identical URLs
+  const seenUrls = new Set();
+  const validLinks = [];
+  links.forEach((link) => {
+    if (!link || !link.URL || !link.Desc) return;
+    if (seenUrls.has(link.URL)) return;
+    seenUrls.add(link.URL);
+    validLinks.push(link);
+  });
+
+  if (validLinks.length === 0) return;
+
+  // Count duplicate descriptions so distinct links with the same label are numbered
+  const descTotals = {};
+  validLinks.forEach((link) => {
+    descTotals[link.Desc] = (descTotals[link.Desc] || 0) + 1;
+  });
+
+  const descCounts = {};
+  const wrapper = document.createElement('div');
+  wrapper.className = 'playlist-links-container';
+
+  validLinks.forEach((link) => {
+    descCounts[link.Desc] = (descCounts[link.Desc] || 0) + 1;
+    const label = descTotals[link.Desc] > 1
+      ? `${link.Desc} ${descCounts[link.Desc]}`
+      : link.Desc;
+
     const anchor = document.createElement('a');
     anchor.href = link.URL;
-    anchor.textContent = link.Desc;
+    anchor.textContent = label;
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer"; // Security best practice
-    cell.appendChild(anchor);
-  }
+    wrapper.appendChild(anchor);
+  });
+
+  container.appendChild(wrapper);
+}
+
+function renderLinkCell(cell, links) {
+  appendLinks(cell, links);
 }
 
 function renderImagesCell(cell, imgs) {

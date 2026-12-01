@@ -18,6 +18,7 @@ const CONTENT_TYPES = {
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
   ".bmp": "image/bmp",
+  ".mpg": "video/mpeg",
   ".txt": "text/plain"
 };
 
@@ -29,16 +30,31 @@ const SECURITY_HEADERS = {
 };
 
 const PORT = process.env.PORT || 3000;
+const ROOT_DIR = path.resolve(__dirname);
 
 const server = http.createServer((req, res) => {
   console.log(`${req.method} ${req.url}`);
 
-  // Normalize file path
-  let filePath = path.normalize(path.join(".", req.url));
+  // Parse URL pathname safely (strip query string and decode percent-encoding)
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, `http://localhost:${PORT}`).pathname);
+  } catch {
+    res.writeHead(400, { "Content-Type": "text/html", ...SECURITY_HEADERS });
+    res.end("<html><body><h1>400 Bad Request</h1></body></html>", "utf-8");
+    return;
+  }
 
-  // Default to index.html for root
-  if (filePath === "." || filePath === "./") {
-    filePath = "./index.html";
+  // Default to index.html for root (cross-platform, works on Windows and POSIX)
+  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const filePath = path.resolve(ROOT_DIR, relativePath);
+
+  // Prevent path traversal outside the project root
+  const relToRoot = path.relative(ROOT_DIR, filePath);
+  if (relToRoot.startsWith("..") || path.isAbsolute(relToRoot)) {
+    res.writeHead(403, { "Content-Type": "text/html", ...SECURITY_HEADERS });
+    res.end("<html><body><h1>403 Forbidden</h1></body></html>", "utf-8");
+    return;
   }
 
   // Get file extension for content type
@@ -48,18 +64,18 @@ const server = http.createServer((req, res) => {
   // Read and serve the file
   fs.readFile(filePath, (err, content) => {
     if (err) {
-      if (err.code === "ENOENT") {
-        // File not found
+      if (err.code === "ENOENT" || err.code === "EISDIR") {
+        // File not found (or directory requested)
         console.error(`File not found: ${filePath}`);
-        fs.readFile("./404.html", (err, content) => {
-          if (err) {
+        fs.readFile(path.join(ROOT_DIR, "404.html"), (err404, content404) => {
+          if (err404) {
             // 404 page not found, fallback to basic response
-            console.error(`404 page not found: ${err.code}`);
+            console.error(`404 page not found: ${err404.code}`);
             res.writeHead(404, { "Content-Type": "text/html", ...SECURITY_HEADERS });
             res.end("<html><body><h1>404 Not Found</h1></body></html>", "utf-8");
           } else {
             res.writeHead(404, { "Content-Type": "text/html", ...SECURITY_HEADERS });
-            res.end(content, "utf-8");
+            res.end(content404);
           }
         });
       } else {
@@ -68,16 +84,17 @@ const server = http.createServer((req, res) => {
         console.error(`Error details: ${err.message}`);
         console.error(`Stack trace: ${err.stack}`);
         res.writeHead(500, { "Content-Type": "text/html", ...SECURITY_HEADERS });
-        res.end(`<html><body><h1>500 Internal Server Error</h1><p>${err.code}</p><p>${err.message}</p></body></html>`, "utf-8");
+        res.end("<html><body><h1>500 Internal Server Error</h1></body></html>", "utf-8");
       }
     } else {
-      // Successful response
+      // Successful response (don't aggressively cache app shell/data during local dev)
+      const noCacheExts = [".html", ".js", ".css", ".json"];
       res.writeHead(200, {
         "Content-Type": contentType,
-        "Cache-Control": extname === ".html" ? "no-cache" : "max-age=86400",
+        "Cache-Control": noCacheExts.includes(extname) ? "no-cache" : "max-age=86400",
         ...SECURITY_HEADERS
       });
-      res.end(content, "utf-8");
+      res.end(content);
     }
   });
 });

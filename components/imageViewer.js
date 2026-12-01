@@ -6,16 +6,12 @@ const ImageViewer = (function () {
     let currentImageIndex = 0;
     let currentImages = [];
     let currentRaceData = null;
-    let isDevelopmentServer = false;
-    let allRaces = [];
     let currentRaceIndex = 0;
     let racesWithImages = [];
+    let templateLoadFailed = false;
 
     // Initialize the viewer
     function init() {
-        // Determine if we're running on development server
-        isDevelopmentServer = window.location.hostname === "localhost";
-
         // Load the HTML for the image viewer
         loadImageViewerHTML();
     }
@@ -24,7 +20,12 @@ const ImageViewer = (function () {
     function loadImageViewerHTML() {
         // Fetch HTML template and inject into the DOM
         fetch('components/imageViewer.html')
-            .then(response => response.text())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.text();
+            })
             .then(html => {
                 // Create temporary container
                 const temp = document.createElement('div');
@@ -37,6 +38,7 @@ const ImageViewer = (function () {
                 setupEventListeners();
             })
             .catch(error => {
+                templateLoadFailed = true;
                 console.error('Error loading image viewer:', error);
             });
     }
@@ -78,36 +80,42 @@ const ImageViewer = (function () {
     }
 
     // Open the image viewer with a set of images
-    function openImageViewer(images, startIndex, raceData, races = []) {
+    function openImageViewer(images, startIndex, raceData, races = [], attempt = 0) {
         const modal = document.getElementById('imageViewerModal');
 
-        // If modal isn't loaded yet, wait and try again
+        // If modal isn't loaded yet, wait and try again (with retry limit)
         if (!modal) {
-            setTimeout(() => openImageViewer(images, startIndex, raceData, races), 100);
+            if (templateLoadFailed || attempt >= 20) {
+                console.error('Image viewer modal failed to load.');
+                return;
+            }
+            setTimeout(() => openImageViewer(images, startIndex, raceData, races, attempt + 1), 100);
             return;
         }
 
         currentImages = images;
         currentImageIndex = startIndex;
         currentRaceData = raceData;
-        allRaces = races;
 
         // Filter races to only include those with images
-        racesWithImages = races.filter(race => race.Images && race.Images.length > 0);
+        racesWithImages = races.filter(race => Array.isArray(race.Images) && race.Images.length > 0);
 
-        // Find current race index in the filtered list
+        // Find current race index using object identity or unique OverallOrder
+        currentRaceIndex = 0;
         if (raceData && racesWithImages.length > 0) {
-            currentRaceIndex = racesWithImages.findIndex(race =>
-                race.MarathonNumber === raceData.MarathonNumber
+            const matchedIndex = racesWithImages.findIndex(race =>
+                race === raceData ||
+                (race.OverallOrder != null && race.OverallOrder !== '' && race.OverallOrder === raceData.OverallOrder)
             );
-            if (currentRaceIndex === -1) currentRaceIndex = 0;
+            currentRaceIndex = matchedIndex !== -1 ? matchedIndex : 0;
         }
 
         updateImageDisplay();
         updateRaceNavigation();
         modal.style.display = 'block';
 
-        // Add keyboard navigation
+        // Add keyboard navigation (remove first to avoid duplicate listeners)
+        document.removeEventListener('keydown', handleKeyboardNavigation);
         document.addEventListener('keydown', handleKeyboardNavigation);
     }
 
@@ -118,10 +126,14 @@ const ImageViewer = (function () {
 
         if (!imageElement || !counter) return;
 
-        const imagePath = currentImages[currentImageIndex];
+        const imagePath = currentImages[currentImageIndex] || '';
+        const encodedPath = imagePath.split('/').map(encodeURIComponent).join('/');
 
         // Set image source relative to the current page (works for localhost and /Races hosting)
-        imageElement.src = `./marathonPix/${imagePath}`;
+        imageElement.src = `./marathonPix/${encodedPath}`;
+        imageElement.alt = currentRaceData && currentRaceData.RaceName
+            ? `${currentRaceData.RaceName} (${currentImageIndex + 1} of ${currentImages.length})`
+            : 'Race image';
 
         // Update counter
         counter.textContent = `${currentImageIndex + 1}/${currentImages.length}`;
@@ -139,9 +151,13 @@ const ImageViewer = (function () {
         if (marathonNumber && raceName && raceDate && currentRaceData) {
             if (currentRaceData.MarathonNumber) {
                 marathonNumber.textContent = `Marathon#${currentRaceData.MarathonNumber}`;
+                marathonNumber.style.display = '';
+            } else {
+                marathonNumber.textContent = '';
+                marathonNumber.style.display = 'none';
             }
-            raceName.textContent = currentRaceData.RaceName;
-            raceDate.textContent = currentRaceData.Date;
+            raceName.textContent = currentRaceData.RaceName || '';
+            raceDate.textContent = currentRaceData.Date || '';
         }
     }
 
@@ -153,20 +169,14 @@ const ImageViewer = (function () {
 
         if (!raceCounter || !prevRaceBtn || !nextRaceBtn) return;
 
-        // Update race counter
-        // console.log('1. ', currentImageIndex);
-        // console.log('2. ', currentImages);
-        // console.log('3. ', currentRaceData);
-        // console.log('4. ', isDevelopmentServer);
-        // console.log('5. ', allRaces);
-        // console.log('6. ', currentRaceIndex);
-        // console.log('7. ', racesWithImages);
-
-        raceCounter.textContent = `Race ${currentRaceData.OverallOrder} of ${allRaces.length}`;
+        const totalRacesWithImages = racesWithImages.length;
+        raceCounter.textContent = totalRacesWithImages > 0
+            ? `Race ${currentRaceIndex + 1} of ${totalRacesWithImages}`
+            : 'Race 0 of 0';
 
         // Update button states
-        prevRaceBtn.disabled = currentRaceIndex === 0;
-        nextRaceBtn.disabled = currentRaceIndex === racesWithImages.length - 1;
+        prevRaceBtn.disabled = currentRaceIndex <= 0;
+        nextRaceBtn.disabled = currentRaceIndex >= totalRacesWithImages - 1;
     }
 
     // Show the previous image

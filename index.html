@@ -33,6 +33,18 @@
                     autocomplete="off" spellcheck="false" oninput="handleSearchInput()">
                 <span id="mobileCount" class="mobile-count" aria-label="Races shown / total" aria-live="polite"></span>
             </div>
+            <div class="mobile-filters" aria-label="Filter and reset races (mobile)">
+                <label class="mobile-filter-chip">
+                    <input type="checkbox" id="mobileIsMarathon" onchange="handleCheckboxClick('IsMarathon', this)">
+                    <span>Marathons/Ultras</span>
+                </label>
+                <label class="mobile-filter-chip">
+                    <input type="checkbox" id="mobileOfficialEntrant" onchange="handleCheckboxClick('OfficialEntrant', this)">
+                    <span>Official Only</span>
+                </label>
+                <button type="button" class="mobile-reset-btn" onclick="handleResetClick()"
+                    title="Reset filters and sorts" aria-label="Reset filters and sorts">Reset</button>
+            </div>
         </div>
     </header>
 
@@ -47,9 +59,9 @@
                         <th class="th_hover_link" onclick="sortTable('Date')">Date</th>
                         <th class="th_hover_link" onclick="sortTable('FinishTime')">Finish</th>
                         <th>Mars. and Ultras Only&nbsp;<input type="checkbox" class="tri-state-checkbox" id="IsMarathon"
-                                onclick="handleCheckboxClick('IsMarathon')"></th>
+                                onchange="handleCheckboxClick('IsMarathon', this)"></th>
                         <th>Official Entrant Only&nbsp;<input type="checkbox" class="tri-state-checkbox"
-                                id="OfficialEntrant" onclick="handleCheckboxClick('OfficialEntrant')"></th>
+                                id="OfficialEntrant" onchange="handleCheckboxClick('OfficialEntrant', this)"></th>
                         <th>Playlist</th>
                         <th>Images</th>
                     </tr>
