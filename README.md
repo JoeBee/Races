@@ -1,52 +1,41 @@
-# Joe's Races Tracker
+# Joe's Races
 
 ## Overview
-This is a web application that displays race information for Joe's running events. 
-The application allows users to view, sort, and filter race data including marathons,
-ultras, and other running events.
+A zero-dependency web application and Progressive Web App (PWA) showcasing Joe's running archive—250 races (including 242 marathons and ultras) with sortable columns, live search, filters, playlist/video links, and an integrated photo lightbox viewer.
 
 ## Live Demo
 https://joebee.github.io/Races/
 
 ## Features
-- **Data Display**: Interactive table showing race information
-- **Sorting Capabilities**:
-  - Overall Order
-  - Marathon Number
-  - Race Name
-  - Date
-  - Finish Time
-- **Filtering Options**:
-  - Marathon/Ultra events filter
-  - Official entrant status filter
-- **Additional Content**:
-  - Race-specific links
-  - Photo galleries
-  - Race playlists
-- **User Interface**:
-  - One-click reset for all filters and sorts
-  - Responsive design with scroll buttons
-  - Tri-state checkboxes for flexible filtering
+- **Responsive Views**: Sticky-header table on desktop and expandable race cards on mobile (`<= 768px`).
+- **Sorting**: Click any header (`Order`, `Mar. #`, `Race Name`, `Date`, `Finish`) to toggle ascending/descending order with active sort indicators.
+- **Filtering & Search**: Live search by race name or year, checkboxes for **Marathons / Ultras** and **Official Entrants** (synced across desktop and mobile), and one-click **Reset**.
+- **Photo Lightbox & Links**: Compact photo gallery buttons open an accessible modal viewer with keyboard (`ArrowLeft`/`ArrowRight`, `Shift+Arrow`, `Escape`) and touch-swipe navigation, plus support for multiple playlist, photo album, and video links per race.
+- **Offline-Ready PWA**: Installable web manifest, custom Burning Man #242 bib icons, and a network-first Service Worker with runtime image caching.
 
 ## Technology Stack
-This application intentionally uses vanilla web technologies without external dependencies:
+Intentionally built with vanilla web technologies and zero external frameworks or dependencies:
 - HTML5
 - CSS3
-- Pure JavaScript
-- JSON for data storage
+- Vanilla JavaScript
+- JSON data storage (`races.json`)
 
 ## Project Structure
-- \`index.html\` - Main HTML file
-- \`script.js\` - JavaScript functionality
-- \`styles.css\` - CSS styling
-- \`races.json\` - Race data in JSON format
+- `index.html` – Main entry point
+- `styles.css` – Responsive desktop & mobile styling
+- `script.js` – Data loading, sorting, filtering, and UI rendering
+- `races.json` – Race dataset
+- `components/imageViewer.*` – Photo lightbox modal component
+- `pwa.js`, `service-worker.js`, `manifest.json` – PWA registration, caching, and manifest
+- `server.js` – Zero-dependency local Node static server
+- `assets/`, `icons/`, `marathonPix/` – Site assets, PWA icons, and race photo archive
+- `tools/create-pwa-icons.ps1` – PowerShell script to regenerate PWA icons and `favicon.ico`
 
-## How to Run
-Simply open the \`index.html\` file in any modern web browser. 
-No server or installation is required.
+## How to Run Locally
+Because the app fetches `races.json` and `components/imageViewer.html` over HTTP, run it with the included local server (Node.js >= 12):
 
-## Features
-- Checkboxes for filtering
-- Dynamic table generation
-- Image and link handling
-- Sorting functionality
+```bash
+npm start
+```
+
+This starts the server at `http://localhost:3000/`.

@@ -1,7 +1,7 @@
 /* Service Worker for offline caching (no frameworks) */
 'use strict';
 
-const CACHE_NAME = 'races-v6';
+const CACHE_NAME = 'races-v9';
 
 // Keep this list small: don't precache the entire marathonPix folder.
 const PRECACHE_URLS = [
@@ -13,7 +13,7 @@ const PRECACHE_URLS = [
   './manifest.json',
   './favicon.ico',
   './races.json',
-  './assets/refresh-icon.png',
+  './assets/burning-man-242-bib.jpg',
   './components/imageViewer.css',
   './components/imageViewer.js',
   './components/imageViewer.html',

@@ -9,16 +9,15 @@ const ImageViewer = (function () {
     let currentRaceIndex = 0;
     let racesWithImages = [];
     let templateLoadFailed = false;
+    let touchStartX = null;
 
     // Initialize the viewer
     function init() {
-        // Load the HTML for the image viewer
         loadImageViewerHTML();
     }
 
     // Load the image viewer HTML from template
     function loadImageViewerHTML() {
-        // Fetch HTML template and inject into the DOM
         fetch('components/imageViewer.html')
             .then(response => {
                 if (!response.ok) {
@@ -27,14 +26,9 @@ const ImageViewer = (function () {
                 return response.text();
             })
             .then(html => {
-                // Create temporary container
                 const temp = document.createElement('div');
                 temp.innerHTML = html;
-
-                // Append the viewer to the body
                 document.body.appendChild(temp.firstElementChild);
-
-                // Set up event listeners after the HTML is loaded
                 setupEventListeners();
             })
             .catch(error => {
@@ -51,31 +45,43 @@ const ImageViewer = (function () {
         const nextImageButton = document.getElementById('nextImageBtn');
         const prevRaceButton = document.getElementById('prevRaceBtn');
         const nextRaceButton = document.getElementById('nextRaceBtn');
+        const imageContainer = modal ? modal.querySelector('.image-container') : null;
 
-        // Image Navigation buttons
         if (prevImageButton) prevImageButton.addEventListener('click', showPreviousImage);
         if (nextImageButton) nextImageButton.addEventListener('click', showNextImage);
 
-        // Race Navigation buttons
         if (prevRaceButton) prevRaceButton.addEventListener('click', showPreviousRace);
         if (nextRaceButton) nextRaceButton.addEventListener('click', showNextRace);
 
-        // Close button
         if (closeButton) {
-            closeButton.addEventListener('click', function () {
-                modal.style.display = 'none';
-                closeImageViewer();
-            });
+            closeButton.addEventListener('click', closeImageViewer);
         }
 
-        // Close on click outside content
         if (modal) {
             modal.addEventListener('click', function (event) {
                 if (event.target === modal) {
-                    modal.style.display = 'none';
                     closeImageViewer();
                 }
             });
+        }
+
+        // Touch swipe support for mobile photo navigation
+        if (imageContainer) {
+            imageContainer.addEventListener('touchstart', function (e) {
+                if (e.touches && e.touches.length === 1) {
+                    touchStartX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+
+            imageContainer.addEventListener('touchend', function (e) {
+                if (touchStartX === null || !e.changedTouches || e.changedTouches.length === 0) return;
+                const deltaX = e.changedTouches[0].clientX - touchStartX;
+                touchStartX = null;
+                if (Math.abs(deltaX) > 40) {
+                    if (deltaX < 0) showNextImage();
+                    else showPreviousImage();
+                }
+            }, { passive: true });
         }
     }
 
@@ -83,7 +89,6 @@ const ImageViewer = (function () {
     function openImageViewer(images, startIndex, raceData, races = [], attempt = 0) {
         const modal = document.getElementById('imageViewerModal');
 
-        // If modal isn't loaded yet, wait and try again (with retry limit)
         if (!modal) {
             if (templateLoadFailed || attempt >= 20) {
                 console.error('Image viewer modal failed to load.');
@@ -93,14 +98,14 @@ const ImageViewer = (function () {
             return;
         }
 
-        currentImages = images;
-        currentImageIndex = startIndex;
+        currentImages = Array.isArray(images) ? images.filter(Boolean) : [];
+        if (currentImages.length === 0) return;
+
+        currentImageIndex = Math.max(0, Math.min(startIndex || 0, currentImages.length - 1));
         currentRaceData = raceData;
 
-        // Filter races to only include those with images
         racesWithImages = races.filter(race => Array.isArray(race.Images) && race.Images.length > 0);
 
-        // Find current race index using object identity or unique OverallOrder
         currentRaceIndex = 0;
         if (raceData && racesWithImages.length > 0) {
             const matchedIndex = racesWithImages.findIndex(race =>
@@ -112,37 +117,50 @@ const ImageViewer = (function () {
 
         updateImageDisplay();
         updateRaceNavigation();
-        modal.style.display = 'block';
+        modal.style.display = 'flex';
+        document.body.classList.add('modal-open');
 
-        // Add keyboard navigation (remove first to avoid duplicate listeners)
         document.removeEventListener('keydown', handleKeyboardNavigation);
         document.addEventListener('keydown', handleKeyboardNavigation);
     }
 
-    // Update the displayed image
+    // Update the displayed image and image nav button states
     function updateImageDisplay() {
         const imageElement = document.getElementById('currentImage');
         const counter = document.getElementById('imageCounter');
+        const caption = document.getElementById('imageCaption');
+        const prevImageBtn = document.getElementById('prevImageBtn');
+        const nextImageBtn = document.getElementById('nextImageBtn');
 
         if (!imageElement || !counter) return;
 
         const imagePath = currentImages[currentImageIndex] || '';
-        const encodedPath = imagePath.split('/').map(encodeURIComponent).join('/');
+        const isDirectPath = imagePath.startsWith('./') || imagePath.startsWith('/');
+        const encodedPath = imagePath.split('/').map((seg, idx) =>
+            idx === 0 && (seg === '.' || seg === '') ? seg : encodeURIComponent(seg)
+        ).join('/');
+        const baseName = imagePath.split('/').pop() || '';
 
-        // Set image source relative to the current page (works for localhost and /Races hosting)
-        imageElement.src = `./marathonPix/${encodedPath}`;
+        imageElement.src = isDirectPath ? encodedPath : `./marathonPix/${encodedPath}`;
         imageElement.alt = currentRaceData && currentRaceData.RaceName
             ? `${currentRaceData.RaceName} (${currentImageIndex + 1} of ${currentImages.length})`
             : 'Race image';
 
-        // Update counter
-        counter.textContent = `${currentImageIndex + 1}/${currentImages.length}`;
+        counter.textContent = `${currentImageIndex + 1} / ${currentImages.length}`;
 
-        // Update race information if available
+        if (caption) {
+            caption.textContent = baseName;
+        }
+
+        // Disable prev/next photo arrows when the race only has a single image
+        const isSingleImage = currentImages.length <= 1;
+        if (prevImageBtn) prevImageBtn.disabled = isSingleImage;
+        if (nextImageBtn) nextImageBtn.disabled = isSingleImage;
+
         updateRaceInfo();
     }
 
-    // Update the race information
+    // Update the race information header
     function updateRaceInfo() {
         const marathonNumber = document.getElementById('raceMarathonNumber');
         const raceName = document.getElementById('raceName');
@@ -150,7 +168,7 @@ const ImageViewer = (function () {
 
         if (marathonNumber && raceName && raceDate && currentRaceData) {
             if (currentRaceData.MarathonNumber) {
-                marathonNumber.textContent = `Marathon#${currentRaceData.MarathonNumber}`;
+                marathonNumber.textContent = `Marathon #${currentRaceData.MarathonNumber}`;
                 marathonNumber.style.display = '';
             } else {
                 marathonNumber.textContent = '';
@@ -163,6 +181,7 @@ const ImageViewer = (function () {
 
     // Update race navigation display
     function updateRaceNavigation() {
+        const raceNavSection = document.querySelector('.race-navigation-buttons');
         const raceCounter = document.getElementById('raceCounter');
         const prevRaceBtn = document.getElementById('prevRaceBtn');
         const nextRaceBtn = document.getElementById('nextRaceBtn');
@@ -170,34 +189,36 @@ const ImageViewer = (function () {
         if (!raceCounter || !prevRaceBtn || !nextRaceBtn) return;
 
         const totalRacesWithImages = racesWithImages.length;
+        if (raceNavSection) {
+            raceNavSection.style.display = totalRacesWithImages > 0 ? '' : 'none';
+        }
+
         raceCounter.textContent = totalRacesWithImages > 0
             ? `Race ${currentRaceIndex + 1} of ${totalRacesWithImages}`
             : 'Race 0 of 0';
 
-        // Update button states
         prevRaceBtn.disabled = currentRaceIndex <= 0;
         nextRaceBtn.disabled = currentRaceIndex >= totalRacesWithImages - 1;
     }
 
-    // Show the previous image
     function showPreviousImage() {
+        if (currentImages.length <= 1) return;
         currentImageIndex = (currentImageIndex - 1 + currentImages.length) % currentImages.length;
         updateImageDisplay();
     }
 
-    // Show the next image
     function showNextImage() {
+        if (currentImages.length <= 1) return;
         currentImageIndex = (currentImageIndex + 1) % currentImages.length;
         updateImageDisplay();
     }
 
-    // Show the previous race
     function showPreviousRace() {
         if (currentRaceIndex > 0) {
             currentRaceIndex--;
             const raceData = racesWithImages[currentRaceIndex];
-            if (raceData && raceData.Images) {
-                currentImages = raceData.Images;
+            if (raceData && Array.isArray(raceData.Images) && raceData.Images.length > 0) {
+                currentImages = raceData.Images.filter(Boolean);
                 currentImageIndex = 0;
                 currentRaceData = raceData;
                 updateImageDisplay();
@@ -206,13 +227,12 @@ const ImageViewer = (function () {
         }
     }
 
-    // Show the next race
     function showNextRace() {
         if (currentRaceIndex < racesWithImages.length - 1) {
             currentRaceIndex++;
             const raceData = racesWithImages[currentRaceIndex];
-            if (raceData && raceData.Images) {
-                currentImages = raceData.Images;
+            if (raceData && Array.isArray(raceData.Images) && raceData.Images.length > 0) {
+                currentImages = raceData.Images.filter(Boolean);
                 currentImageIndex = 0;
                 currentRaceData = raceData;
                 updateImageDisplay();
@@ -221,51 +241,43 @@ const ImageViewer = (function () {
         }
     }
 
-    // Handle keyboard navigation
     function handleKeyboardNavigation(event) {
         const modal = document.getElementById('imageViewerModal');
-
-        // Only process keyboard events if modal is visible
-        if (!modal || modal.style.display !== 'block') {
+        if (!modal || modal.style.display === 'none' || !modal.style.display) {
             return;
         }
 
         switch (event.key) {
             case 'ArrowLeft':
-                if (event.shiftKey) {
-                    showPreviousRace();
-                } else {
-                    showPreviousImage();
-                }
+                event.preventDefault();
+                if (event.shiftKey) showPreviousRace();
+                else showPreviousImage();
                 break;
             case 'ArrowRight':
-                if (event.shiftKey) {
-                    showNextRace();
-                } else {
-                    showNextImage();
-                }
+                event.preventDefault();
+                if (event.shiftKey) showNextRace();
+                else showNextImage();
                 break;
             case 'Escape':
-                modal.style.display = 'none';
+                event.preventDefault();
                 closeImageViewer();
                 break;
         }
     }
 
-    // Clean up event listeners when modal is closed
     function closeImageViewer() {
+        const modal = document.getElementById('imageViewerModal');
+        if (modal) modal.style.display = 'none';
+        document.body.classList.remove('modal-open');
         document.removeEventListener('keydown', handleKeyboardNavigation);
     }
 
-    // Public API
     return {
         init: init,
-        openImageViewer: openImageViewer
+        openImageViewer: openImageViewer,
+        closeImageViewer: closeImageViewer
     };
 })();
 
-// Initialize the module when the DOM is ready
 document.addEventListener('DOMContentLoaded', ImageViewer.init);
-
-// Export the module for global use
-window.ImageViewer = ImageViewer; 
+window.ImageViewer = ImageViewer;

@@ -2,22 +2,25 @@
 .image-viewer-modal {
     display: none;
     position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
+    z-index: 2000;
+    inset: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.9);
-    overflow: auto;
+    background-color: rgba(10, 15, 28, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
 }
 
 .image-viewer-content {
     position: relative;
-    margin: 2% auto;
-    padding: 20px;
-    width: 90%;
-    max-width: 1200px;
-    height: 90%;
+    width: 100%;
+    max-width: 1180px;
+    height: 100%;
+    max-height: 92vh;
+    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -26,28 +29,90 @@
 
 .close-button {
     position: absolute;
-    top: 10px;
-    right: 20px;
-    color: white;
-    font-size: 30px;
-    font-weight: bold;
+    top: 4px;
+    right: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 26px;
+    line-height: 1;
     cursor: pointer;
-    z-index: 1010;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2010;
+    transition: background-color 0.2s ease;
+}
+
+.close-button:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.close-button:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
+}
+
+.race-info-container {
+    color: #ffffff;
+    margin-bottom: 12px;
+    padding: 0 44px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 8px 14px;
+    font-size: 17px;
+    width: 100%;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+#raceMarathonNumber {
+    font-weight: 700;
+    color: #fbbf24;
+}
+
+#raceName {
+    font-weight: 600;
+}
+
+#raceDate {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
 }
 
 .image-container {
     width: 100%;
-    height: 85%;
+    flex: 1;
+    min-height: 0;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 10px;
+    padding: 6px 0;
 }
 
 #currentImage {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.image-caption {
+    margin-top: 8px;
+    max-width: 90%;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 12.5px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .navigation-buttons {
@@ -55,80 +120,82 @@
     justify-content: center;
     align-items: center;
     margin-top: 10px;
-    gap: 20px;
+    gap: 18px;
 }
 
 .race-navigation-buttons {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-top: 15px;
-    gap: 20px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    margin-top: 12px;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    flex-wrap: wrap;
 }
 
 .nav-button {
-    background-color: rgba(0, 0, 0, 0.5);
-    color: white;
-    border: none;
-    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
     width: 40px;
     height: 40px;
     font-size: 18px;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     justify-content: center;
     align-items: center;
-    transition: background-color 0.3s;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
 .race-navigation-buttons .nav-button {
-    border-radius: 20px;
     width: auto;
-    padding: 0 15px;
-    font-size: 14px;
+    height: 36px;
+    padding: 0 16px;
+    font-size: 13.5px;
+    font-weight: 600;
 }
 
 .nav-button:hover:not(:disabled) {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.26);
+}
+
+.nav-button:focus-visible {
+    outline: 2px solid #fbbf24;
+    outline-offset: 2px;
 }
 
 .nav-button:disabled {
-    opacity: 0.5;
+    opacity: 0.35;
     cursor: not-allowed;
 }
 
 #imageCounter,
 #raceCounter {
-    color: white;
-    font-size: 16px;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 14.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Race Info Container Styles */
-.race-info-container {
-    color: white;
-    margin-bottom: 15px;
-    padding-bottom: 5px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-    font-size: 18px;
-    width: 100%;
-    text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-}
+@media (max-width: 640px) {
+    .image-viewer-content {
+        padding: 10px 8px;
+        max-height: 96vh;
+    }
 
-#raceMarathonNumber {
-    font-weight: bold;
-    color: #ffdd57;
-}
+    .race-info-container {
+        font-size: 15px;
+        padding: 0 42px 8px;
+    }
 
-#raceName {
-    font-style: italic;
-}
+    .race-navigation-buttons {
+        gap: 10px;
+    }
 
-#raceDate {
-    font-weight: normal;
+    .race-navigation-buttons .nav-button {
+        padding: 0 12px;
+        font-size: 12.5px;
+    }
 }
