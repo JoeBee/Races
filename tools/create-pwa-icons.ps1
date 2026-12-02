@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
 
 $root = Split-Path -Parent $PSScriptRoot
-$srcPath = Join-Path $root "assets\burning-man-242-bib.jpg"
+$srcPath = Join-Path $root "assets\242Lightened.jpg"
 $iconsDir = Join-Path $root "icons"
 $icoOutPath = Join-Path $root "favicon.ico"
 

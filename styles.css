@@ -70,29 +70,16 @@ body.modal-open {
     gap: 18px;
 }
 
-.header-bib-btn {
+.header-bib-frame {
     padding: 0;
     border: 2px solid rgba(255, 255, 255, 0.85);
     border-radius: 6px;
     background: #ffffff;
     overflow: hidden;
-    cursor: pointer;
     flex-shrink: 0;
     line-height: 0;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
     transform: rotate(-2deg);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.header-bib-btn:hover {
-    transform: rotate(0deg) scale(1.05);
-    border-color: var(--accent-gold);
-    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
-}
-
-.header-bib-btn:focus-visible {
-    outline: 2px solid #fbbf24;
-    outline-offset: 3px;
 }
 
 .header-bib-img {

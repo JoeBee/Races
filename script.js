@@ -175,20 +175,6 @@ function handleSearchInput() {
   renderUI();
 }
 
-function openHeaderBib() {
-  if (!window.ImageViewer) return;
-  window.ImageViewer.openImageViewer(
-    ["./assets/burning-man-242-bib.jpg"],
-    0,
-    {
-      MarathonNumber: "242",
-      RaceName: "Burning Man Ultramarathon (BRC 50k)",
-      Date: "8/30/2016"
-    },
-    []
-  );
-}
-
 // ===== Data Processing =====
 
 function filterDatacheck() {
