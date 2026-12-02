@@ -79,7 +79,6 @@ body.modal-open {
     flex-shrink: 0;
     line-height: 0;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
-    transform: rotate(-2deg);
 }
 
 .header-bib-img {

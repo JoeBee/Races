@@ -1,7 +1,7 @@
 /* Service Worker for offline caching (no frameworks) */
 'use strict';
 
-const CACHE_NAME = 'races-v10';
+const CACHE_NAME = 'races-v11';
 
 // Keep this list small: don't precache the entire marathonPix folder.
 const PRECACHE_URLS = [
